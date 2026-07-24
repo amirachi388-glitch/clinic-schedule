@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>مناوبات الأطباء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#F4F6F5;
+  --panel:#FFFFFF;
+  --ink:#22302E;
+  --ink-soft:#7C8A87;
+  --ink-faint:#A6B0AD;
+  --primary:#3E6F66;
+  --primary-deep:#2B4F49;
+  --primary-tint:#EAF1EF;
+  --holiday:#B15A48;
+  --holiday-bg:#FBEEEA;
+  --saturday:#4C6E8C;
+  --saturday-bg:#EBF1F6;
+  --friday:#6E5B95;
+  --friday-bg:#EFEBF5;
+  --line:#E6E9E7;
+  --grid:#B9BFBB;
+  --grid-strong:#57625F;
+  --radius:14px;
+  --shadow:0 1px 3px rgba(30,40,38,.05), 0 4px 14px rgba(30,40,38,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Cairo',sans-serif;-webkit-font-smoothing:antialiased}
+body.lang-fr{font-family:'Inter',sans-serif}
+
+.wrap{max-width:820px;margin:0 auto;padding:0 0 60px}
+
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px}
+.top-row1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .mark{width:34px;height:34px;border-radius:9px;flex-shrink:0;background:var(--primary-deep);display:flex;align-items:center;justify-content:center;color:#EAF1EF;font-size:16px;font-weight:800}
+.brand h1{font-size:16px;margin:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-toggle{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--primary-deep);font-weight:700;cursor:pointer;font-size:12.5px;flex-shrink:0}
+.lang-toggle:active{background:var(--primary-tint)}
+.top-row2{display:flex;gap:8px}
+.year-select{flex:1;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:13.5px;font-family:inherit}
+.icon-btn{padding:9px 13px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--primary-deep);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.icon-btn:active{background:var(--primary-tint)}
+
+.months-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:none}
+.months-nav::-webkit-scrollbar{display:none}
+.month-btn{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);font-weight:600;font-size:12.5px;cursor:pointer;font-family:inherit}
+.month-btn.active{background:var(--primary-deep);border-color:var(--primary-deep);color:#EAF1EF}
+
+.content{padding:16px}
+
+.section{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+.section h2{font-size:13.5px;margin:0 0 3px;font-weight:800;color:var(--primary-deep)}
+.section .hint{font-size:12px;color:var(--ink-soft);margin:0 0 12px;line-height:1.6}
+.section.collapsed .section-body{display:none}
+.section-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.chevron{color:var(--ink-faint);font-size:12px;transition:.15s}
+.section.collapsed .chevron{transform:rotate(-90deg)}
+body.lang-fr .section.collapsed .chevron{transform:rotate(90deg)}
+
+.doctor-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.doctor-chip{display:flex;align-items:center;gap:7px;background:var(--primary-tint);border:1px solid #D7E5E1;border-radius:999px;padding:6px 8px 6px 12px;font-size:12.5px;font-weight:600;color:var(--ink)}
+body.lang-ar .doctor-chip{padding:6px 12px 6px 8px}
+.doctor-chip button{width:19px;height:19px;border-radius:50%;border:none;background:#D7E5E1;color:var(--primary-deep);cursor:pointer;font-size:12px;line-height:1;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+.add-row{display:flex;gap:8px}
+.add-row input{flex:1;min-width:0;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-family:inherit;font-size:13.5px;color:var(--ink)}
+.add-row input:focus{outline:none;border-color:var(--primary)}
+.btn{padding:10px 16px;border-radius:9px;border:none;font-weight:700;cursor:pointer;background:var(--primary);color:#fff;font-family:inherit;font-size:13px;white-space:nowrap}
+.btn:active{background:var(--primary-deep)}
+.btn:disabled{background:#CBD3D1;cursor:not-allowed}
+.count-note{font-size:11.5px;color:var(--ink-faint);margin-top:8px}
+.gen-actions{display:flex;flex-direction:column;gap:8px}
+.gen-actions .btn{width:100%}
+.gen-status{font-size:12px;color:var(--primary-deep);font-weight:600;min-height:16px}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0;border:1px solid var(--grid)}
+.dot.saturday{background:var(--saturday-bg);border-color:var(--saturday)}
+.dot.holiday{background:var(--holiday-bg);border-color:var(--holiday)}
+.dot.friday{background:var(--friday-bg);border-color:var(--friday)}
+
+/* ===== جدول السجل ===== */
+.register-wrap{background:var(--panel);border-radius:12px;overflow:hidden;border:1.5px solid var(--grid-strong);box-shadow:var(--shadow)}
+.register-title{padding:12px 14px 10px;border-bottom:1.5px solid var(--grid-strong);text-align:center}
+.register-title .m{font-size:14.5px;font-weight:800;color:var(--primary-deep)}
+.register-title .s{font-size:11px;color:var(--ink-soft);margin-top:2px}
+table.cal-table{width:100%;border-collapse:collapse;table-layout:fixed}
+table.cal-table thead th{
+  background:#EEF1EF;color:var(--ink);font-size:11.5px;font-weight:800;
+  padding:8px 4px;border-bottom:1.5px solid var(--grid-strong);border-inline-start:1px solid var(--grid);
+  text-align:center;
+}
+table.cal-table thead th:first-child{border-inline-start:none}
+table.cal-table col.col-day{width:20%}
+table.cal-table col.col-date{width:13%}
+table.cal-table col.col-doc{width:67%}
+table.cal-table td{border-top:1px solid var(--grid);border-inline-start:1px solid var(--grid);padding:6px 6px;font-size:12px;vertical-align:middle}
+table.cal-table td:first-child{border-inline-start:none}
+table.cal-table td.dayname{text-align:center;font-weight:700;white-space:nowrap}
+table.cal-table td.datenum{text-align:center;font-weight:800;color:var(--primary-deep)}
+table.cal-table tr.saturday td{background:var(--saturday-bg)}
+table.cal-table tr.friday td{background:var(--friday-bg)}
+table.cal-table tr.holiday td{background:var(--holiday-bg)}
+.holiday-tag{display:block;font-size:9.5px;font-weight:700;color:var(--holiday);margin-top:1px}
+
+.shift-line{display:flex;align-items:center;gap:6px;padding:3px 2px}
+.shift-line + .shift-line{border-top:1px dashed var(--grid)}
+.shift-line .time{font-size:9.5px;color:var(--ink-faint);white-space:nowrap;flex-shrink:0;min-width:64px}
+.shift-line select{flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:12px;color:var(--ink);font-family:inherit;padding:2px 0}
+.shift-line select:focus{outline:1px solid var(--primary);border-radius:3px}
+.shift-line .name-static{font-weight:700;font-size:12px}
+
+.empty-state{text-align:center;padding:40px 16px;color:var(--ink-soft);font-size:13.5px}
+.empty-state .btn{margin-top:14px}
+
+table.stats-table{width:100%;border-collapse:collapse;table-layout:fixed}
+table.stats-table thead th{background:#EEF1EF;color:var(--ink);font-size:10.5px;font-weight:800;padding:7px 3px;border-bottom:1.5px solid var(--grid-strong);border-inline-start:1px solid var(--grid);text-align:center}
+table.stats-table thead th:first-child{border-inline-start:none;text-align:start;padding-inline-start:8px}
+table.stats-table td{border-top:1px solid var(--grid);border-inline-start:1px solid var(--grid);padding:7px 4px;font-size:11.5px;text-align:center}
+table.stats-table td:first-child{border-inline-start:none;text-align:start;font-weight:700;padding-inline-start:8px}
+table.stats-table tbody tr:nth-child(even) td{background:#FAFBFA}
+table.stats-table td strong{color:var(--primary-deep)}
+.foot-note{font-size:11px;color:var(--ink-faint);line-height:1.8;padding:12px 4px 0}
+
+#pdfRenderRoot{position:fixed;top:-99999px;left:-99999px;width:700px;background:#fff;padding:16px}
+
+@media (max-width:400px){
+  .shift-line .time{min-width:54px;font-size:9px}
+  table.cal-table td{font-size:11px}
+}
+@media (min-width:640px){
+  .top-row2{max-width:420px}
+  .gen-actions{flex-direction:row}
+  .gen-actions .btn{width:auto}
+}
+</style>
+</head>
+<body class="lang-ar">
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-row1">
+      <div class="brand">
+        <div class="mark">+</div>
+        <h1 data-t="title">جدول مناوبات الأطباء</h1>
+      </div>
+      <button class="lang-toggle" id="langToggle">Français</button>
+    </div>
+    <div class="top-row2">
+      <select class="year-select" id="yearSelect"></select>
+      <button class="icon-btn" id="printBtn" data-t="printBtn">تصدير PDF</button>
+    </div>
+  </header>
+
+  <nav class="months-nav" id="monthsNav"></nav>
+
+  <div class="content">
+
+    <section class="section collapsed" id="doctorsSection">
+      <div class="section-head" data-toggle="doctorsSection">
+        <h2 data-t="doctorsTitle">الأطباء</h2>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="section-body">
+        <p class="hint" data-t="doctorsHint">أضف أو احذف الأطباء (بحد أقصى 15).</p>
+        <div class="doctor-row" id="doctorRow"></div>
+        <div class="add-row">
+          <input type="text" id="newDoctorName" data-t-ph="addPlaceholder" placeholder="اسم الطبيب الجديد">
+          <button class="btn" id="addDoctorBtn" data-t="addBtn">إضافة</button>
+        </div>
+        <div class="count-note" id="countNote"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 data-t="genTitle">توليد الجدول</h2>
+      <p class="hint" data-t="genHint">يولّد جدولاً عشوائياً وعادلاً لكامل السنة، مع احتساب أيام العطل الجزائرية تلقائياً.</p>
+      <div class="gen-actions">
+        <button class="btn" id="generateBtn" data-t="generateBtn">توليد جدول السنة</button>
+      </div>
+      <div class="gen-status" id="genStatus"></div>
+    </section>
+
+    <div class="legend" id="legendArea"></div>
+    <div id="calendarArea"></div>
+    <div id="statsArea"></div>
+
+    <p class="foot-note" data-t="footnote">
+      ملاحظة: تُحسب تواريخ الأعياد الدينية عبر تحويل تقريبي للتقويم الهجري، وقد تختلف يوماً واحداً عن الإعلان الرسمي. اضغط على اسم أي طبيب لتغييره يدوياً.
+    </p>
+  </div>
+</div>
+
+<div id="pdfRenderRoot"></div>
+
+<script>
+const T = {
+  ar: {
+    title:'جدول مناوبات الأطباء',
+    doctorsTitle:'الأطباء', doctorsHint:'أضف أو احذف الأطباء (بحد أقصى 15).',
+    addPlaceholder:'اسم الطبيب الجديد', addBtn:'إضافة',
+    genTitle:'توليد الجدول', genHint:'يولّد جدولاً عشوائياً وعادلاً لكامل السنة، مع احتساب أيام العطل الجزائرية تلقائياً. لا يُسنَد لأي طبيب مناوبة جديدة (من أي نوع) إلا بعد مرور 5 أيام على الأقل من آخر مناوبة له، كما لا يُسنِد لمن عمل في آخر 5 أيام من الشهر أي مناوبة في أول أسبوع من الشهر التالي.',
+    generateBtn:'توليد جدول السنة', printBtn:'تصدير PDF',
+    footnote:'ملاحظة: تُحسب تواريخ الأعياد الدينية عبر تحويل تقريبي للتقويم الهجري، وقد تختلف يوماً واحداً عن الإعلان الرسمي. اضغط على اسم أي طبيب لتغييره يدوياً. البيانات تُحفظ محلياً في هذا المتصفح على هذا الجهاز فقط.',
+    legendSaturday:'سبت', legendFriday:'جمعة', legendHoliday:'عطلة رسمية',
+    minDoctors:'أضف 3 أطباء على الأقل قبل التوليد.',
+    maxDoctors:'الحد الأقصى 15 طبيباً.',
+    confirmRegen:'سيؤدي هذا إلى استبدال جدول هذه السنة الحالي. متابعة؟',
+    generated:'تم توليد الجدول وحفظه.',
+    generatingPdf:'جاري تجهيز PDF...',
+    pdfDone:'تم تنزيل PDF.',
+    pdfFail:'تعذّر إنشاء PDF. جرّب مرة أخرى.',
+    noSchedule:'لا يوجد جدول بعد لهذه السنة.',
+    generateNow:'وّلد الجدول الآن',
+    weekdays:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
+    months:['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+    holidayNames:{newyear:'رأس السنة الميلادية', labor:'عيد العمال', indep:'عيد الاستقلال', revolution:'عيد الثورة',
+      hijriNY:'رأس السنة الهجرية', ashura:'عاشوراء', mawlid:'المولد النبوي', fitr:'عيد الفطر', adha:'عيد الأضحى'},
+    bigShift:'20:00–08:00', dayShift:'08:00–20:00', s1:'08:00–14:00', s2:'14:00–20:00',
+    colDay:'اليوم', colDate:'التاريخ', colDoc:'اسم الطبيب',
+    statsTitle:'إحصائية المناوبات', statsHint:'عدد مناوبات كل طبيب خلال الشهر المعروض بالتفصيل (تُحسب فوراً، ولا تظهر في PDF).',
+    total:'المجموع',
+    autoGen:'صادر آلياً', removeTitle:'حذف'
+  },
+  fr: {
+    title:'Planning des gardes médicales',
+    doctorsTitle:'Médecins', doctorsHint:'Ajoutez ou retirez des médecins (15 maximum).',
+    addPlaceholder:'Nom du nouveau médecin', addBtn:'Ajouter',
+    genTitle:'Génération du planning', genHint:"Génère un planning aléatoire et équitable pour toute l'année, en tenant compte des jours fériés algériens. Aucune nouvelle garde (quel que soit son type) n'est attribuée à un médecin avant au moins 5 jours depuis sa dernière garde. Un médecin ayant travaillé lors des 5 derniers jours d'un mois n'est pas non plus affecté durant la première semaine du mois suivant.",
+    generateBtn:"Générer le planning", printBtn:'Exporter en PDF',
+    footnote:"Remarque : les fêtes religieuses sont calculées par conversion approximative du calendrier hégirien et peuvent différer d'un jour de l'annonce officielle. Touchez un nom pour le modifier manuellement. Les données sont enregistrées localement dans ce navigateur, sur cet appareil uniquement.",
+    legendSaturday:'Samedi', legendFriday:'Vendredi', legendHoliday:'Jour férié',
+    minDoctors:'Ajoutez au moins 3 médecins avant de générer.',
+    maxDoctors:'15 médecins maximum.',
+    confirmRegen:'Cela remplacera le planning actuel de cette année. Continuer ?',
+    generated:'Planning généré et enregistré.',
+    generatingPdf:'Préparation du PDF...',
+    pdfDone:'PDF téléchargé.',
+    pdfFail:'Échec de la création du PDF. Réessayez.',
+    noSchedule:"Aucun planning pour cette année pour l'instant.",
+    generateNow:'Générer le planning',
+    weekdays:['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],
+    months:['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
+    holidayNames:{newyear:"Jour de l'an", labor:'Fête du travail', indep:"Fête de l'indépendance", revolution:'Fête de la révolution',
+      hijriNY:'Nouvel an musulman', ashura:'Achoura', mawlid:'Mawlid', fitr:'Aïd el-Fitr', adha:'Aïd el-Adha'},
+    bigShift:'20h00–08h00', dayShift:'08h00–20h00', s1:'08h00–14h00', s2:'14h00–20h00',
+    colDay:'Jour', colDate:'Date', colDoc:'Médecin',
+    statsTitle:'Statistiques des gardes', statsHint:"Nombre précis de gardes par médecin pour le mois affiché (calculé en direct, n'apparaît pas dans le PDF).",
+    total:'Total',
+    autoGen:'Généré automatiquement', removeTitle:'Supprimer'
+  }
+};
+
+let lang = 'ar';
+let currentYear = 2026;
+let currentMonth = 0;
+let doctors = [];
+let schedules = {};
+
+async function loadDoctors(){
+  try{
+    const raw = localStorage.getItem('clinic_doctors');
+    if(raw){ doctors = JSON.parse(raw); return; }
+  }catch(e){}
+  doctors = defaultDoctors();
+  await saveDoctors();
+}
+async function saveDoctors(){
+  try{ localStorage.setItem('clinic_doctors', JSON.stringify(doctors)); }catch(e){}
+}
+async function loadSchedule(year){
+  try{
+    const raw = localStorage.getItem('clinic_schedule_'+year);
+    if(raw){ schedules[year] = JSON.parse(raw); return true; }
+  }catch(e){}
+  return false;
+}
+async function saveSchedule(year){
+  try{ localStorage.setItem('clinic_schedule_'+year, JSON.stringify(schedules[year])); }catch(e){}
+}
+
+function defaultDoctors(){
+  const names = [
+    'د. أمين بلحاج','د. سارة مرزوقي','د. يوسف بن عيسى','د. آمال شريف','د. كريم زروقي',
+    'د. ليلى حداد','د. رياض بوزيد','د. نور الهدى قاسمي','د. فارس عمراني','د. إيمان تواتي'
+  ];
+  return names.map((n,i)=>({id:'doc'+(i+1), name:n}));
+}
+
+function gregorianToJDN(y,m,d){
+  const a = Math.floor((14-m)/12);
+  const y2 = y + 4800 - a;
+  const m2 = m + 12*a - 3;
+  return d + Math.floor((153*m2+2)/5) + 365*y2 + Math.floor(y2/4) - Math.floor(y2/100) + Math.floor(y2/400) - 32045;
+}
+function jdnToHijri(jd){
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l-1)/10631);
+  l = l - 10631*n + 354;
+  const j = Math.floor((10985-l)/5316)*Math.floor((50*l)/17719) + Math.floor(l/5670)*Math.floor((43*l)/15238);
+  l = l - Math.floor((30-j)/15)*Math.floor((17719*j)/50) - Math.floor(j/16)*Math.floor((15238*j)/43) + 29;
+  const month = Math.floor((24*l)/709);
+  const day = l - Math.floor((709*month)/24);
+  const year = 30*n + j - 30;
+  return {day, month, year};
+}
+function gregorianToHijri(y,m,d){ return jdnToHijri(gregorianToJDN(y,m,d)); }
+
+function fixedHoliday(date){
+  const m = date.getMonth()+1, d = date.getDate();
+  if(m===1 && d===1) return 'newyear';
+  if(m===5 && d===1) return 'labor';
+  if(m===7 && d===5) return 'indep';
+  if(m===11 && d===1) return 'revolution';
+  return null;
+}
+function hijriHoliday(date){
+  const h = gregorianToHijri(date.getFullYear(), date.getMonth()+1, date.getDate());
+  if(h.month===1 && h.day===1) return 'hijriNY';
+  if(h.month===1 && h.day===10) return 'ashura';
+  if(h.month===3 && h.day===12) return 'mawlid';
+  if(h.month===10 && (h.day===1 || h.day===2)) return 'fitr';
+  if(h.month===12 && (h.day===10 || h.day===11)) return 'adha';
+  return null;
+}
+function getDayInfo(date){
+  const holidayKey = fixedHoliday(date) || hijriHoliday(date);
+  return { isHoliday: !!holidayKey, holidayKey, isSaturday: date.getDay()===6, isFriday: date.getDay()===5 };
+}
+
+function daysInYear(year){
+  const days = []; const d = new Date(year,0,1);
+  while(d.getFullYear()===year){ days.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return days;
+}
+function shiftsNeededFor(info){
+  if(info.isHoliday || info.isFriday){
+    return [
+      {key:'big', start:'20:00', end:'08:00', big:true},
+      {key:'day', start:'08:00', end:'20:00', big:false}
+    ];
+  } else if(info.isSaturday){
+    return [
+      {key:'s1', start:'08:00', end:'14:00', big:false},
+      {key:'s2', start:'14:00', end:'20:00', big:false},
+      {key:'big', start:'20:00', end:'08:00', big:true}
+    ];
+  } else {
+    return [{key:'big', start:'20:00', end:'08:00', big:true}];
+  }
+}
+function getMonthBoundaryExclusion(date, assignmentsByDate){
+  const excluded = new Set();
+  if(date.getDate() > 7) return excluded;      // القاعدة تخص فقط أول أسبوع من الشهر
+  if(date.getMonth() === 0) return excluded;   // لا تتوفر بيانات ديسمبر من السنة السابقة ضمن نفس التوليد
+  const prevLastDate = new Date(date.getFullYear(), date.getMonth(), 0); // آخر يوم بالشهر السابق
+  for(let i=0; i<5; i++){
+    const dd = new Date(prevLastDate);
+    dd.setDate(prevLastDate.getDate() - i);
+    const key = dateKey(dd);
+    if(assignmentsByDate[key]){
+      assignmentsByDate[key].forEach(id=>excluded.add(id));
+    }
+  }
+  return excluded;
+}
+
+function generateScheduleForYear(year){
+  const days = daysInYear(year);
+  const counts = {}; doctors.forEach(dd=>counts[dd.id]=0);
+  const lastAssignment = {}; doctors.forEach(dd=>lastAssignment[dd.id]=null);
+  const assignmentsByDate = {};
+  const result = {};
+
+  days.forEach(date=>{
+    const info = getDayInfo(date);
+    const needed = shiftsNeededFor(info);
+    const assignedToday = [];
+    const shiftsOut = [];
+    const monthBoundaryExclude = getMonthBoundaryExclusion(date, assignmentsByDate);
+
+    needed.forEach(sh=>{
+      let candidates = doctors.filter(dd=>!assignedToday.includes(dd.id));
+
+      // استبعاد من عمل في آخر 5 أيام من الشهر السابق، إن كنا بأول أسبوع من الشهر الحالي
+      const afterBoundaryRule = candidates.filter(dd=>!monthBoundaryExclude.has(dd.id));
+      let workingSet = afterBoundaryRule.length ? afterBoundaryRule : candidates; // تخفيف تلقائي إن تعذّر الالتزام
+
+      // فاصل زمني لا يقل عن 5 أيام بين أي مناوبتين لنفس الطبيب (أي نوع مناوبة)
+      const gapEligible = workingSet.filter(dd=>{
+        if(!lastAssignment[dd.id]) return true;
+        const diffDays = Math.round((date - lastAssignment[dd.id])/86400000);
+        return diffDays >= 5;
+      });
+      let pool = gapEligible.length ? gapEligible : workingSet; // تخفيف تلقائي إن تعذّر الالتزام
+
+      if(pool.length===0) pool = doctors;
+      const minCount = Math.min(...pool.map(dd=>counts[dd.id]));
+      const top = pool.filter(dd=>counts[dd.id]===minCount);
+      const chosen = top[Math.floor(Math.random()*top.length)];
+
+      assignedToday.push(chosen.id);
+      counts[chosen.id]++;
+      lastAssignment[chosen.id] = date;
+      shiftsOut.push({key:sh.key, start:sh.start, end:sh.end, big:sh.big, doctorId:chosen.id});
+    });
+
+    assignmentsByDate[dateKey(date)] = assignedToday.slice();
+    result[dateKey(date)] = { holidayKey: info.holidayKey, isSaturday: info.isSaturday, isFriday: info.isFriday, shifts: shiftsOut };
+  });
+  return result;
+}
+function dateKey(date){
+  const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,'0'), d=String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+
+function tr(key){ return T[lang][key]; }
+function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function renderStatic(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  document.body.className = 'lang-'+lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{ el.textContent = tr(el.getAttribute('data-t')); });
+  document.querySelectorAll('[data-t-ph]').forEach(el=>{ el.placeholder = tr(el.getAttribute('data-t-ph')); });
+  document.getElementById('langToggle').textContent = lang==='ar' ? 'Français' : 'العربية';
+  document.title = tr('title');
+}
+
+function renderYearSelect(){
+  const sel = document.getElementById('yearSelect');
+  sel.innerHTML = '';
+  for(let y=2024; y<=2031; y++){
+    const opt = document.createElement('option');
+    opt.value = y; opt.textContent = y;
+    if(y===currentYear) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function renderDoctors(){
+  const row = document.getElementById('doctorRow');
+  row.innerHTML = '';
+  doctors.forEach(dd=>{
+    const chip = document.createElement('div');
+    chip.className = 'doctor-chip';
+    chip.innerHTML = `<span>${escapeHtml(dd.name)}</span>`;
+    const btn = document.createElement('button');
+    btn.textContent = '×'; btn.title = tr('removeTitle');
+    btn.onclick = ()=>removeDoctor(dd.id);
+    chip.appendChild(btn);
+    row.appendChild(chip);
+  });
+  document.getElementById('countNote').textContent = `${doctors.length} / 15`;
+  document.getElementById('addDoctorBtn').disabled = doctors.length>=15;
+}
+
+async function addDoctor(){
+  const input = document.getElementById('newDoctorName');
+  const name = input.value.trim();
+  if(!name) return;
+  if(doctors.length>=15){ alert(tr('maxDoctors')); return; }
+  doctors.push({id:'doc_'+Date.now(), name});
+  input.value = '';
+  await saveDoctors();
+  renderDoctors();
+}
+async function removeDoctor(id){
+  doctors = doctors.filter(dd=>dd.id!==id);
+  await saveDoctors();
+  renderDoctors();
+}
+
+function renderMonthsNav(){
+  const nav = document.getElementById('monthsNav');
+  nav.innerHTML = '';
+  tr('months').forEach((m,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'month-btn' + (i===currentMonth?' active':'');
+    btn.textContent = m;
+    btn.onclick = ()=>{ currentMonth=i; renderMonthsNav(); renderCalendar(); };
+    nav.appendChild(btn);
+  });
+  const active = nav.querySelector('.month-btn.active');
+  if(active) active.scrollIntoView({inline:'center', block:'nearest'});
+}
+
+function renderLegend(hasData){
+  document.getElementById('legendArea').innerHTML = hasData ? `
+    <span><i class="dot friday"></i>${tr('legendFriday')}</span>
+    <span><i class="dot saturday"></i>${tr('legendSaturday')}</span>
+    <span><i class="dot holiday"></i>${tr('legendHoliday')}</span>` : '';
+}
+
+/* ============ بناء جدول السجل ============ */
+function buildMonthTable(year, month, forPdf){
+  const yearData = schedules[year];
+  const wrap = document.createElement('div');
+  wrap.className = 'register-wrap';
+
+  const titleBox = document.createElement('div');
+  titleBox.className = 'register-title';
+  titleBox.innerHTML = `<div class="m">${tr('title')} — ${tr('months')[month]} ${year}</div>`;
+  wrap.appendChild(titleBox);
+
+  const table = document.createElement('table');
+  table.className = 'cal-table';
+  table.innerHTML = `
+    <colgroup><col class="col-day"><col class="col-date"><col class="col-doc"></colgroup>
+    <thead><tr><th>${tr('colDay')}</th><th>${tr('colDate')}</th><th>${tr('colDoc')}</th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  for(let d=1; d<=daysInMonth; d++){
+    const date = new Date(year, month, d);
+    const key = dateKey(date);
+    const dayData = yearData ? yearData[key] : null;
+    if(!dayData) continue;
+
+    const row = document.createElement('tr');
+    if(dayData.holidayKey) row.className = 'holiday';
+    else if(dayData.isFriday) row.className = 'friday';
+    else if(dayData.isSaturday) row.className = 'saturday';
+
+    const wd = tr('weekdays')[date.getDay()];
+    const dayTd = document.createElement('td');
+    dayTd.className = 'dayname';
+    dayTd.innerHTML = wd + (dayData.holidayKey ? `<span class="holiday-tag">${tr('holidayNames')[dayData.holidayKey]}</span>` : '');
+
+    const dateTd = document.createElement('td');
+    dateTd.className = 'datenum';
+    dateTd.textContent = d;
+
+    const docTd = document.createElement('td');
+    dayData.shifts.forEach(sh=>{
+      const line = document.createElement('div');
+      line.className = 'shift-line';
+      const timeLabel = sh.big ? tr('bigShift') : (sh.key==='s1'?tr('s1'): sh.key==='s2'?tr('s2'): tr('dayShift'));
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'time';
+      timeSpan.textContent = timeLabel;
+      line.appendChild(timeSpan);
+
+      const doctorObj = doctors.find(x=>x.id===sh.doctorId);
+      if(forPdf){
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'name-static';
+        nameSpan.textContent = doctorObj ? doctorObj.name : '—';
+        line.appendChild(nameSpan);
+      } else {
+        const select = document.createElement('select');
+        doctors.forEach(dd=>{
+          const opt = document.createElement('option');
+          opt.value = dd.id; opt.textContent = dd.name;
+          if(dd.id===sh.doctorId) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.onchange = async ()=>{ sh.doctorId = select.value; await saveSchedule(year); renderStats(); };
+        line.appendChild(select);
+      }
+      docTd.appendChild(line);
+    });
+
+    row.appendChild(dayTd);
+    row.appendChild(dateTd);
+    row.appendChild(docTd);
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function computeDoctorStats(year, month){
+  const stats = {};
+  doctors.forEach(d=>{ stats[d.id] = {big:0, day:0, s1:0, s2:0, total:0}; });
+  const yearData = schedules[year];
+  if(!yearData) return stats;
+  const prefix = `${year}-${String(month+1).padStart(2,'0')}-`;
+  Object.keys(yearData).forEach(key=>{
+    if(!key.startsWith(prefix)) return;
+    yearData[key].shifts.forEach(sh=>{
+      if(!stats[sh.doctorId]) stats[sh.doctorId] = {big:0, day:0, s1:0, s2:0, total:0};
+      stats[sh.doctorId][sh.key] = (stats[sh.doctorId][sh.key]||0) + 1;
+      stats[sh.doctorId].total += 1;
+    });
+  });
+  return stats;
+}
+
+function renderStats(){
+  const container = document.getElementById('statsArea');
+  container.innerHTML = '';
+  const yearData = schedules[currentYear];
+  if(!yearData || doctors.length===0) return;
+
+  const stats = computeDoctorStats(currentYear, currentMonth);
+  const section = document.createElement('div');
+  section.className = 'section';
+  section.innerHTML = `<h2>${tr('statsTitle')}</h2><p class="hint">${tr('statsHint')} — ${tr('months')[currentMonth]} ${currentYear}</p>`;
+
+  const table = document.createElement('table');
+  table.className = 'stats-table';
+  table.innerHTML = `<thead><tr>
+    <th>${tr('colDoc')}</th><th>${tr('bigShift')}</th><th>${tr('dayShift')}</th><th>${tr('s1')}</th><th>${tr('s2')}</th><th>${tr('total')}</th>
+  </tr></thead>`;
+  const tbody = document.createElement('tbody');
+  doctors.forEach(d=>{
+    const s = stats[d.id] || {big:0, day:0, s1:0, s2:0, total:0};
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${escapeHtml(d.name)}</td><td>${s.big}</td><td>${s.day}</td><td>${s.s1}</td><td>${s.s2}</td><td><strong>${s.total}</strong></td>`;
+    tbody.appendChild(row);
+  });
+  table.appendChild(tbody);
+  section.appendChild(table);
+  container.appendChild(section);
+}
+
+function renderCalendar(){
+  const area = document.getElementById('calendarArea');
+  area.innerHTML = '';
+  const yearData = schedules[currentYear];
+  renderLegend(!!yearData);
+
+  if(!yearData){
+    const empty = document.createElement('div');
+    empty.className = 'section empty-state';
+    empty.innerHTML = `<div>${tr('noSchedule')}</div>`;
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = tr('generateNow');
+    btn.onclick = onGenerateClick;
+    empty.appendChild(btn);
+    area.appendChild(empty);
+    document.getElementById('statsArea').innerHTML = '';
+    return;
+  }
+
+  area.appendChild(buildMonthTable(currentYear, currentMonth, false));
+  renderStats();
+}
+
+async function onGenerateClick(){
+  if(doctors.length<3){ alert(tr('minDoctors')); return; }
+  if(schedules[currentYear]){ if(!confirm(tr('confirmRegen'))) return; }
+  document.getElementById('genStatus').textContent = '...';
+  schedules[currentYear] = generateScheduleForYear(currentYear);
+  await saveSchedule(currentYear);
+  document.getElementById('genStatus').textContent = tr('generated');
+  renderCalendar();
+}
+
+async function onYearChange(){
+  currentYear = parseInt(document.getElementById('yearSelect').value, 10);
+  currentMonth = 0;
+  document.getElementById('genStatus').textContent = '';
+  if(!schedules[currentYear]) await loadSchedule(currentYear);
+  renderMonthsNav();
+  renderCalendar();
+}
+
+async function toggleLang(){
+  lang = lang==='ar' ? 'fr' : 'ar';
+  renderStatic();
+  renderDoctors();
+  renderMonthsNav();
+  renderCalendar();
+}
+
+async function exportPdf(){
+  const statusEl = document.getElementById('genStatus');
+  const yearData = schedules[currentYear];
+  if(!yearData){ alert(tr('noSchedule')); return; }
+
+  statusEl.textContent = tr('generatingPdf');
+  const root = document.getElementById('pdfRenderRoot');
+  root.innerHTML = '';
+  root.dir = lang==='ar' ? 'rtl' : 'ltr';
+  root.style.fontFamily = lang==='ar' ? "'Cairo',sans-serif" : "'Inter',sans-serif";
+  root.appendChild(buildMonthTable(currentYear, currentMonth, true));
+
+  try{
+    await new Promise(r=>setTimeout(r, 60));
+    const canvas = await html2canvas(root, {scale:2, backgroundColor:'#ffffff', useCORS:true});
+    const imgData = canvas.toDataURL('image/png');
+    const pxToMm = px => px * 25.4 / (96*2);
+    const pdfW = pxToMm(canvas.width);
+    const pdfH = pxToMm(canvas.height);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: pdfH > pdfW ? 'p' : 'l', unit:'mm', format:[pdfW, pdfH] });
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfW, pdfH);
+    pdf.save(`schedule-${currentYear}-${String(currentMonth+1).padStart(2,'0')}.pdf`);
+    statusEl.textContent = tr('pdfDone');
+  }catch(e){
+    console.error(e);
+    statusEl.textContent = tr('pdfFail');
+  }finally{
+    root.innerHTML = '';
+  }
+}
+
+document.addEventListener('click', e=>{
+  const head = e.target.closest('[data-toggle]');
+  if(head){
+    const sec = document.getElementById(head.getAttribute('data-toggle'));
+    sec.classList.toggle('collapsed');
+  }
+});
+
+async function init(){
+  await loadDoctors();
+  await loadSchedule(currentYear);
+  renderYearSelect();
+  renderStatic();
+  renderDoctors();
+  renderMonthsNav();
+  renderCalendar();
+
+  document.getElementById('yearSelect').addEventListener('change', onYearChange);
+  document.getElementById('langToggle').addEventListener('click', toggleLang);
+  document.getElementById('addDoctorBtn').addEventListener('click', addDoctor);
+  document.getElementById('newDoctorName').addEventListener('keydown', e=>{ if(e.key==='Enter') addDoctor(); });
+  document.getElementById('generateBtn').addEventListener('click', onGenerateClick);
+  document.getElementById('printBtn').addEventListener('click', exportPdf);
+}
+init();
+</script>
+</body>
+</html>
